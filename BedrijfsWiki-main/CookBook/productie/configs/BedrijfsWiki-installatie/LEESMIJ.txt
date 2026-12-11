@@ -1,0 +1,32 @@
+Configuratiebestanden voor de AI-server van BedrijfsWiki
+=========================================================
+
+Hoort bij: de documenten in Desktop\BedrijfsWiki-documentatie: het installatiehandboek
+(versie 2), configuratie en installatie, werking en het cookbook.
+Er staan GEEN wachtwoorden of sleutels in deze bestanden. Bestanden die eindigen op .voorbeeld
+kopieer je op de server naar dezelfde naam zonder .voorbeeld en vul je daar in.
+
+Map            Op de server                         Wat
+-------------  -----------------------------------  ---------------------------------------------
+ai/            /srv/bedrijfswiki/ai/                vLLM: Mistral Small 3.2 en BGE-M3 (fase 3)
+proxy/         /srv/bedrijfswiki/proxy/             Caddy met eigen CA (fase 5)
+addit/         /srv/bedrijfswiki/addit/             PostgreSQL, Qdrant, backend, website Addit
+nedinsco/      /srv/bedrijfswiki/nedinsco/          idem voor Nedinsco
+portainer/     /srv/bedrijfswiki/portainer/         Portainer CE (alleen via SSH-tunnel)
+beheer/        /usr/local/sbin/ en /etc/systemd/... automatisch opstarten en sleutels controleren
+backup/        /usr/local/sbin/ en /etc/systemd/... nachtelijke back-up met restic (fase 6)
+
+Kopiëren met WinSCP: zet de hele map BedrijfsWiki-installatie in je thuismap op de server.
+Kies in WinSCP de overdrachtsmodus "Binair", zodat de regeleinden goed blijven (alle bestanden
+hebben Linux-regeleinden). Het handboek zet daarna alles op de juiste plek (stap 3.1 en, voor fase 5, de stap "Vooraf").
+
+Let op: staat de omgeving al op de server, kopieer dan nooit opnieuw de hele map naar
+/srv/bedrijfswiki. Dan overschrijf je de ingevulde .env-bestanden. Kopieer alleen de bestanden
+die zijn veranderd (cookbook, recept 25).
+
+Bijgewerkt op 1 december 2026:
+- ai/compose.yaml: --tokenizer-mode hf (was mistral; zo draait het al op de server)
+- addit/ en nedinsco/backend.env.voorbeeld: instellingen van de nieuwe backend (KLANT erbij,
+  ADMIN_PASSWORD weg)
+- nieuw: beheer/bedrijfswiki-start.sh en .service (alle containers starten na het opstarten)
+- nieuw: beheer/controleer-sleutels.sh (controleert of de sleutels in alle bestanden kloppen)

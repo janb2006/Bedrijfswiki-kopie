@@ -1,0 +1,27 @@
+# Portainer CE: overzicht van de containers.
+# Op de server: /srv/bedrijfswiki/portainer/compose.yaml
+#
+# Portainer heeft de Docker-socket en staat daarmee gelijk aan rootrechten op de server. Daarom:
+# - poort 9443 alleen op 127.0.0.1; je komt erbij via een SSH-tunnel (handboek, stap 5.12);
+# - poorten 8000 (Edge-agents) en 9000 (HTTP) worden niet gepubliceerd;
+# - het beheerwachtwoord staat in secrets/portainer_admin.txt (alleen root, nooit in Git).
+
+services:
+  portainer:
+    image: portainer/portainer-ce:${PORTAINER_VERSIE}
+    container_name: portainer
+    restart: unless-stopped
+    command: --admin-password-file /run/secrets/portainer_admin
+    ports:
+      - "127.0.0.1:9443:9443"
+    secrets: [portainer_admin]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+
+secrets:
+  portainer_admin:
+    file: ./secrets/portainer_admin.txt
+
+volumes:
+  portainer-data:

@@ -1,0 +1,10 @@
+# Op de server: /etc/systemd/system/bedrijfswiki-backup.timer
+[Unit]
+Description=Elke nacht om 02:00 een back-up van BedrijfsWiki
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

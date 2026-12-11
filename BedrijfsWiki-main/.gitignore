@@ -1,0 +1,6 @@
+# Geüploade bestanden, afbeeldingen, goedgekeurde versies en gelogde e-mails horen niet in git
+storage/*
+!storage/.htaccess
+
+# Eigen instellingen van een server (wachtwoorden), zie includes/config.local.example.php
+includes/config.local.php

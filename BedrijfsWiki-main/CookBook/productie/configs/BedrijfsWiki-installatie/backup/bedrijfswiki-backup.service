@@ -1,0 +1,10 @@
+# Op de server: /etc/systemd/system/bedrijfswiki-backup.service
+[Unit]
+Description=Nachtelijke back-up BedrijfsWiki
+After=docker.service network-online.target
+Wants=network-online.target
+OnFailure=bedrijfswiki-backup-mislukt.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bedrijfswiki-backup.sh

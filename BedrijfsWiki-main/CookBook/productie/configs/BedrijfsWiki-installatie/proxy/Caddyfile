@@ -1,0 +1,40 @@
+# Caddy voor BedrijfsWiki. "tls internal" = certificaat van de eigen CA van Caddy.
+# Na een wijziging: sudo docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+(veilig) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		Content-Security-Policy "frame-ancestors 'self'"
+		-Server
+	}
+	# Gelijk aan of iets ruimer dan de uploadlimiet van PHP
+	request_body {
+		max_size 50MB
+	}
+}
+
+addit.wiki.internal {
+	tls internal
+	import veilig
+	reverse_proxy addit-web:80
+}
+
+nedinsco.wiki.internal {
+	tls internal
+	import veilig
+	reverse_proxy nedinsco-web:80
+}
+
+# Alleen voor Tailscale Serve (testers). Deze poorten zijn alleen op 127.0.0.1 gepubliceerd;
+# Tailscale Serve zorgt voor HTTPS.
+http://:8081 {
+	import veilig
+	reverse_proxy addit-web:80
+}
+
+http://:8082 {
+	import veilig
+	reverse_proxy nedinsco-web:80
+}

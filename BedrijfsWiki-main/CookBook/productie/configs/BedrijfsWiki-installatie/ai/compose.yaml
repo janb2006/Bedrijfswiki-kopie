@@ -1,0 +1,60 @@
+# AI-dienst van BedrijfsWiki: vLLM met Mistral Small 3.2 (chat) en BGE-M3 (embeddings).
+# Op de server: /srv/bedrijfswiki/ai/compose.yaml
+#
+# - Geen gepubliceerde poorten. Alleen de backends van Addit en Nedinsco kunnen erbij,
+#   elk via een eigen intern netwerk (ai-addit, ai-nedinsco). De backends kunnen elkaar zo niet bereiken.
+# - De modellen worden eenmalig vooraf gedownload (zie het handboek, stap 3.2); daarna draait vLLM offline.
+# - De API-sleutel staat in vllm.env (alleen root mag dat lezen, nooit in Git).
+
+x-vllm: &vllm
+  image: vllm/vllm-openai:${VLLM_VERSIE}
+  restart: unless-stopped
+  shm_size: "8gb"
+  env_file: ./vllm.env
+  volumes:
+    - modellen:/root/.cache/huggingface
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+  networks: [ai-addit, ai-nedinsco]
+
+services:
+  vllm-chat:
+    <<: *vllm
+    container_name: vllm-chat
+    # 0.80 van het videogeheugen; maximaal 4 afbeeldingen per vraag; context tot 32K tokens.
+    # --tokenizer-mode hf (niet mistral): deze NVFP4-build is in Hugging Face-formaat; met "mistral"
+    # stopt vLLM v0.34.0 met "Expected 1 prompt placeholders". Het advies op de modelkaart is verouderd.
+    command: >-
+      --model RedHatAI/Mistral-Small-3.2-24B-Instruct-2506-NVFP4
+      --served-model-name mistral-small
+      --tokenizer-mode hf
+      --max-model-len 32768
+      --gpu-memory-utilization 0.80
+      --limit-mm-per-prompt '{"image":4}'
+
+  vllm-embed:
+    <<: *vllm
+    container_name: vllm-embed
+    # vLLM herkent BGE-M3 zelf als embeddingmodel. Lukt dat niet bij jullie versie,
+    # voeg dan --runner pooling toe (nieuwere vLLM) of --task embed (oudere vLLM).
+    command: >-
+      --model BAAI/bge-m3
+      --served-model-name bge-m3
+      --max-model-len 8192
+      --gpu-memory-utilization 0.08
+
+volumes:
+  modellen:
+
+networks:
+  ai-addit:
+    name: ai-addit
+    internal: true
+  ai-nedinsco:
+    name: ai-nedinsco
+    internal: true

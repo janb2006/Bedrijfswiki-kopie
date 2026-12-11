@@ -1,0 +1,36 @@
+! Core-switch SW01, installatiehandboek stap 0.2
+! Vul voor <poort-naar-fortigate> de poort naar de FortiGate in (bij ons GigabitEthernet1/0/33).
+enable
+configure terminal
+vtp mode transparent
+vlan 10
+ name MGMT
+vlan 20
+ name SERVERS
+vlan 30
+ name USERS
+vlan 40
+ name GUESTS
+vlan 50
+ name AP-MGMT
+vlan 60
+ name AI-SERVER
+vlan 99
+ name NATIVE-BLACKHOLE
+exit
+spanning-tree mode rapid-pvst
+interface GigabitEthernet1/0/13
+ description Trunk naar bureau-switch Gi1/0/1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,40,50,60,99
+ switchport nonegotiate
+ no shutdown
+interface <poort-naar-fortigate>
+ description Trunk naar FortiGate
+ switchport trunk allowed vlan add 60
+end
+write memory
+show vtp status
+show vlan brief
+show interfaces trunk

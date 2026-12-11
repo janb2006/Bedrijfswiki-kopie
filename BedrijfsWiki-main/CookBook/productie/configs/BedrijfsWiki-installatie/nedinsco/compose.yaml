@@ -1,0 +1,105 @@
+# Omgeving van één klant: PostgreSQL, Qdrant, backend en website.
+# Op de server: /srv/bedrijfswiki/<klant>/compose.yaml (voor Addit en Nedinsco hetzelfde bestand).
+# De klantnaam en de versies staan in .env.
+#
+# - Geen enkele dienst publiceert een poort. De website is alleen bereikbaar via Caddy.
+# - intern  : eigen netwerk van deze klant, zonder internet (database, Qdrant, backend, website)
+# - proxy   : verbinding tussen Caddy en de website van deze klant
+# - ai      : verbinding tussen de backend van deze klant en vLLM
+# - Wachtwoorden en sleutels staan in secrets/ en in de *.env-bestanden (alleen root, nooit in Git).
+
+services:
+  postgres:
+    image: postgres:${POSTGRES_VERSIE}
+    container_name: ${KLANT}-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wiki
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_superuser
+      TZ: Europe/Amsterdam
+    secrets: [pg_superuser, pg_web_app, pg_backend_app, pg_backup]
+    volumes:
+      # /var/lib/postgresql werkt voor alle versies (vanaf 18 staat de data in een submap).
+      - postgres-data:/var/lib/postgresql
+      # Draait alleen bij de allereerste start: rollen en schema's (zie initdb/).
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    command: >-
+      postgres
+      -c shared_buffers=2GB
+      -c work_mem=16MB
+      -c max_connections=50
+      -c log_connections=on
+      -c log_statement=none
+      -c timezone=Europe/Amsterdam
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d wiki"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [intern]
+
+  qdrant:
+    image: qdrant/qdrant:${QDRANT_VERSIE}
+    container_name: ${KLANT}-qdrant
+    restart: unless-stopped
+    env_file: ./qdrant.env
+    volumes:
+      - qdrant-data:/qdrant/storage
+      - qdrant-snapshots:/qdrant/snapshots
+    networks: [intern]
+
+  backend:
+    image: bedrijfswiki-backend:${BACKEND_VERSIE}
+    container_name: ${KLANT}-backend
+    restart: unless-stopped
+    env_file: ./backend.env
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    networks: [intern, ai]
+
+  web:
+    image: bedrijfswiki-web:${WEB_VERSIE}
+    container_name: ${KLANT}-web
+    restart: unless-stopped
+    env_file: ./web.env
+    volumes:
+      - web-storage:/var/www/html/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    networks: [intern, proxy]
+
+secrets:
+  pg_superuser:
+    file: ./secrets/pg_superuser.txt
+  pg_web_app:
+    file: ./secrets/pg_web_app.txt
+  pg_backend_app:
+    file: ./secrets/pg_backend_app.txt
+  pg_backup:
+    file: ./secrets/pg_backup.txt
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  qdrant-snapshots:
+  backend-data:
+  web-storage:
+
+networks:
+  intern:
+    name: ${KLANT}-intern
+    internal: true
+  proxy:
+    name: ${KLANT}-proxy
+    external: true
+  ai:
+    name: ai-${KLANT}
+    external: true

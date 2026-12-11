@@ -1,0 +1,13 @@
+Commando's:
+
+# Laat alle beschikbare drivers zien.
+sudo ubuntu-drivers list
+
+# Installeer alle beschikbare drivers.
+sudo ubuntu-drivers install
+
+# output van nvidia-smi checken (kaart naam, vram, driver versie etc).
+sudo nvidia-smi
+
+# Zorgen dat drivers na reboot automatisch geladen worden.
+sudo nvidia-smi -pm 1

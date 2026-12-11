@@ -1,0 +1,17 @@
+# Op de server: /etc/systemd/system/bedrijfswiki-start.service
+# Aanzetten: sudo systemctl daemon-reload && sudo systemctl enable bedrijfswiki-start.service
+# Resultaat bekijken: systemctl status bedrijfswiki-start --no-pager  of  journalctl -u bedrijfswiki-start
+[Unit]
+Description=BedrijfsWiki: alle containers starten na het opstarten
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/bedrijfswiki-start.sh
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target

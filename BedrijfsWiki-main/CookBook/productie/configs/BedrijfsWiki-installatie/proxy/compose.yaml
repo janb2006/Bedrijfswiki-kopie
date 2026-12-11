@@ -1,0 +1,33 @@
+# Caddy: HTTPS met een eigen certificaatautoriteit voor addit.wiki.internal en nedinsco.wiki.internal.
+# Op de server: /srv/bedrijfswiki/proxy/compose.yaml
+#
+# - Poort 443 alleen op het LAN-adres van de server (LAN_IP in .env), zodat Tailscale Serve
+#   op het Tailscale-adres kan luisteren.
+# - Poorten 8081 en 8082 alleen op 127.0.0.1: die gebruikt Tailscale Serve voor testers.
+# - Per klant een eigen proxynetwerk: de websites van Addit en Nedinsco kunnen elkaar niet bereiken.
+# - In caddy-data staat de privésleutel van de eigen CA: dit volume gaat mee in de back-up.
+
+services:
+  caddy:
+    image: caddy:${CADDY_VERSIE}
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "${LAN_IP}:443:443"
+      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:8082:8082"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [addit-proxy, nedinsco-proxy]
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+networks:
+  addit-proxy:
+    name: addit-proxy
+  nedinsco-proxy:
+    name: nedinsco-proxy

@@ -1,0 +1,8 @@
+# Op de server: /etc/systemd/system/bedrijfswiki-backup-mislukt.service
+# Wordt gestart als de back-up mislukt (OnFailure in bedrijfswiki-backup.service).
+[Unit]
+Description=Melding: back-up BedrijfsWiki mislukt
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/stuur-melding.sh "Back-up BedrijfsWiki mislukt op %H" "Bekijk wat er misging met: journalctl -u bedrijfswiki-backup"

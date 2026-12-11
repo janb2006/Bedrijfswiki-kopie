@@ -1,0 +1,24 @@
+# Stap 31: HTTPS vanaf de beheer-pc na de policy mgmt-ai-HTTPS-ALLOW, 1 december 2026
+# Letterlijke uitvoer uit PowerShell op de beheer-pc
+
+PS C:\WINDOWS\system32> Test-NetConnection addit.wiki.internal -Port 443
+
+ComputerName     : addit.wiki.internal
+RemoteAddress    : 172.16.60.10
+RemotePort       : 443
+InterfaceAlias   : Ethernet 6
+SourceAddress    : 172.16.10.50
+TcpTestSucceeded : True
+
+PS C:\WINDOWS\system32> Resolve-DnsName addit.wiki.internal
+
+Name                                           Type   TTL   Section    IPAddress
+----                                           ----   ---   -------    ---------
+addit.wiki.internal                            A      3600  Answer     172.16.60.10
+
+PS C:\WINDOWS\system32> ipconfig /flushdns
+
+Windows IP Configuration
+
+Successfully flushed the DNS Resolver Cache.
+PS C:\WINDOWS\system32>

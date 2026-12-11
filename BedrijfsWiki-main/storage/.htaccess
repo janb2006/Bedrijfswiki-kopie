@@ -1,0 +1,3 @@
+# Geüploade bestanden mogen niet via de website worden uitgevoerd of opgehaald.
+Require all denied
+Options -Indexes

@@ -1,0 +1,16 @@
+# Op de server: /etc/msmtprc (eigenaar root, chmod 600). Vul de gegevens van de mailserver in.
+# Het wachtwoord staat apart in /etc/bedrijfswiki/smtp-wachtwoord (chmod 600), niet in dit bestand.
+defaults
+auth on
+tls on
+tls_trust_file /etc/ssl/certs/ca-certificates.crt
+logfile /var/log/msmtp.log
+
+account bedrijfswiki
+host <mailserver>
+port 587
+from <afzenderadres>
+user <gebruiker>
+passwordeval cat /etc/bedrijfswiki/smtp-wachtwoord
+
+account default : bedrijfswiki

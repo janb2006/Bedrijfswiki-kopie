@@ -1,0 +1,101 @@
+# Stap 29 (handboek 5.6): tabellen van Addit aangemaakt, 1 december 2026
+# Letterlijke uitvoer uit de terminal op ai-pc
+
+yehor@ai-pc:/srv/bedrijfswiki/addit$ sudo docker compose exec -T postgres psql -U postgres -d wiki -v ON_ERROR_STOP=1 < ~/bron/backend/migraties/inhoud.sql
+sudo docker compose exec -T postgres psql -U postgres -d wiki -v ON_ERROR_STOP=1 < ~/bron/website/migraties/beheer.sql
+sudo docker compose exec postgres psql -U postgres -d wiki -c '\dt inhoud.*' -c '\dt beheer.*'
+CREATE SCHEMA
+CREATE EXTENSION
+GRANT
+ALTER ROLE
+SET
+SET
+BEGIN
+CREATE TABLE
+INSERT 0 1
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+COMMIT
+RESET
+   tablename    | tableowner
+----------------+------------
+ login_failures | wiki_owner
+ pages          | wiki_owner
+ settings       | wiki_owner
+ users          | wiki_owner
+(4 rows)
+
+BEGIN
+NOTICE:  schema "gedeeld" already exists, skipping
+CREATE SCHEMA
+NOTICE:  extension "citext" already exists, skipping
+CREATE EXTENSION
+GRANT
+ALTER ROLE
+ALTER ROLE
+SET
+SET
+SET
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+INSERT 0 4
+INSERT 0 8
+INSERT 0 1
+RESET
+COMMIT
+                List of tables
+ Schema |      Name      | Type  |   Owner
+--------+----------------+-------+------------
+ inhoud | login_failures | table | wiki_owner
+ inhoud | pages          | table | wiki_owner
+ inhoud | settings       | table | wiki_owner
+ inhoud | users          | table | wiki_owner
+(4 rows)
+
+                   List of tables
+ Schema |         Name         | Type  |   Owner
+--------+----------------------+-------+------------
+ beheer | audit_log            | table | wiki_owner
+ beheer | departments          | table | wiki_owner
+ beheer | document_departments | table | wiki_owner
+ beheer | document_users       | table | wiki_owner
+ beheer | documents            | table | wiki_owner
+ beheer | guides               | table | wiki_owner
+ beheer | images               | table | wiki_owner
+ beheer | invites              | table | wiki_owner
+ beheer | mail_log             | table | wiki_owner
+ beheer | reviews              | table | wiki_owner
+ beheer | roles                | table | wiki_owner
+ beheer | settings             | table | wiki_owner
+ beheer | user_departments     | table | wiki_owner
+ beheer | users                | table | wiki_owner
+(14 rows)
+

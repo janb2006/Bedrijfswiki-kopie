@@ -1,0 +1,39 @@
+# Stap 32: controleer-sleutels.sh bij Nedinsco, 2 december 2026 (vóór de oplossing in hoofdstuk 6)
+# Toont alleen OK of FOUT, nooit de sleutels zelf
+
+unset AK PG WP QK LK
+sudo sed -i -e 's/^MAIL_TRANSPORT=.*/MAIL_TRANSPORT=log/' -e 's/^\(MAIL_FROM\|SMTP_HOST\|SMTP_USER\|SMTP_PASS\)=.*/\1=/' web.env
+yehor@ai-pc:/srv/bedrijfswiki/nedinsco$ sudo bash ~/BedrijfsWiki-installatie/beheer/controleer-sleutels.sh
+AI-dienst:
+  [OK]   VLLM_API_KEY is lang genoeg
+  [OK]   vllm.env heeft rechten 600
+addit:
+  [OK]   API_KEY is lang genoeg
+  [OK]   API_KEY (backend) = WIKI_API_KEY (website)
+  [OK]   QDRANT_API_KEY (backend) = sleutel van Qdrant
+  [OK]   LLM_API_KEY (backend) = sleutel van vLLM
+  [OK]   KLANT in backend.env = WIKI_CLIENT in web.env
+  [OK]   wachtwoord in DATABASE_URL = secrets/pg_backend_app.txt
+  [OK]   DB_PASS (website) = secrets/pg_web_app.txt
+  [OK]   backend.env heeft rechten 600
+  [OK]   web.env heeft rechten 600
+  [OK]   qdrant.env heeft rechten 600
+  [OK]   geen plekhouders meer
+nedinsco:
+  [OK]   API_KEY is lang genoeg
+  [OK]   API_KEY (backend) = WIKI_API_KEY (website)
+  [OK]   QDRANT_API_KEY (backend) = sleutel van Qdrant
+  [OK]   LLM_API_KEY (backend) = sleutel van vLLM
+  [FOUT] KLANT in backend.env = WIKI_CLIENT in web.env: ontbreekt
+  [OK]   wachtwoord in DATABASE_URL = secrets/pg_backend_app.txt
+  [OK]   DB_PASS (website) = secrets/pg_web_app.txt
+  [OK]   backend.env heeft rechten 600
+  [OK]   web.env heeft rechten 600
+  [OK]   qdrant.env heeft rechten 600
+  [FOUT] nog een plekhouder (<...>) in: backend.env
+Scheiding:
+  [OK]   API_KEY verschilt per klant
+  [OK]   QDRANT_API_KEY verschilt per klant
+Er zijn fouten gevonden (zie [FOUT] hierboven).
+yehor@ai-pc:/srv/bedrijfswiki/nedinsco$
+

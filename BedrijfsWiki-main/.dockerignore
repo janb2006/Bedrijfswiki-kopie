@@ -1,0 +1,43 @@
+# Wat niet in het image van de website komt (docker/Dockerfile, handboek stap 5.4)
+
+# Git, editors en documentatie
+.git
+.gitignore
+.gitattributes
+.claude
+.vscode
+docs
+README.md
+Dockerfile
+
+# Notities van het team (projectinformatie, installatiecommando's): horen niet op de website
+CookBook
+Handleidingen
+
+# Migraties draai je vanaf de server met psql (stap 5.6), niet vanuit de website
+migraties
+
+# Wachtwoorden en lokale instellingen: op de server staan die in web.env
+includes/config.local.php
+.env
+.env.*
+*.log
+
+# Geüploade bestanden en e-mails: die staan in het volume web-storage
+storage/*
+!storage/.htaccess
+
+# Van de map docker alleen de twee configbestanden (het Dockerfile haalt de map daarna weg)
+docker/*
+!docker/php.ini
+!docker/apache-bedrijfswiki.conf
+
+# Oude bestanden in de hoofdmap die niet meer worden gebruikt (de pagina's gebruiken includes/ en assets/)
+config.php
+auth.php
+head.php
+nav.php
+footer.php
+app.js
+styles.css
+ai-chat.js

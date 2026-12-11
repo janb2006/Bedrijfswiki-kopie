@@ -1,0 +1,32 @@
+# Stap 30 (handboek 5.7): backend en website van Addit gestart, 1 december 2026
+# Letterlijke uitvoer uit de terminal op ai-pc
+
+yehor@ai-pc:/srv/bedrijfswiki/addit$ sudo docker compose ps
+sudo docker compose logs --tail 50 backend web
+sudo docker compose exec backend python -m wiki.beheer controle
+NAME             IMAGE                            COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+addit-backend    bedrijfswiki-backend:2026.12.1   "uvicorn wiki.main:a…"   backend    18 seconds ago   Up 17 seconds (healthy)   8000/tcp
+addit-postgres   postgres:18.7                    "docker-entrypoint.s…"   postgres   24 hours ago     Up 5 hours (healthy)      5432/tcp
+addit-qdrant     qdrant/qdrant:v1.20.2            "./entrypoint.sh"        qdrant     24 hours ago     Up 5 hours                6333-6334/tcp
+addit-web        bedrijfswiki-web:2026.12.1       "docker-php-entrypoi…"   web        18 seconds ago   Up 17 seconds (healthy)   80/tcp
+addit-web  | [Tue Dec 01 12:30:20.811829 2026] [mpm_prefork:notice] [pid 1:tid 1] AH00163: Apache/2.4.71 (Debian) configured -- resuming normal operations
+addit-web  | [Tue Dec 01 12:30:20.811841 2026] [core:notice] [pid 1:tid 1] AH00094: Command line: 'apache2 -D FOREGROUND'
+addit-backend  | INFO:     Started server process [1]
+addit-backend  | INFO:     Waiting for application startup.
+addit-backend  | 2026-12-01 12:30:21,207 INFO httpx: HTTP Request: GET http://addit-qdrant:6333/collections/wiki_addit "HTTP/1.1 404 Not Found"
+addit-backend  | 2026-12-01 12:30:21,221 INFO httpx: HTTP Request: PUT http://addit-qdrant:6333/collections/wiki_addit "HTTP/1.1 200 OK"
+addit-backend  | 2026-12-01 12:30:21,221 INFO wiki.zoekindex: Collectie wiki_addit aangemaakt (1024 dimensies, cosinus).
+addit-backend  | 2026-12-01 12:30:21,241 INFO httpx: HTTP Request: PUT http://addit-qdrant:6333/collections/wiki_addit/index?wait=true "HTTP/1.1 200 OK"
+addit-backend  | 2026-12-01 12:30:21,255 INFO httpx: HTTP Request: PUT http://addit-qdrant:6333/collections/wiki_addit/index?wait=true "HTTP/1.1 200 OK"
+addit-backend  | 2026-12-01 12:30:21,269 INFO httpx: HTTP Request: PUT http://addit-qdrant:6333/collections/wiki_addit/index?wait=true "HTTP/1.1 200 OK"
+addit-backend  | 2026-12-01 12:30:21,270 INFO wiki: BedrijfsWiki-backend 2026.12.1 gestart voor klant addit
+addit-backend  | INFO:     Application startup complete.
+addit-backend  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+BedrijfsWiki-backend 2026.12.1
+  [OK]   instellingen (klant addit)
+  [OK]   database: 0 pagina's, 0 accounts
+  [OK]   zoekindex: collectie wiki_addit
+  [OK]   embeddings: bge-m3, 1024 dimensies
+  [OK]   chatmodel: mistral-small antwoordt ('ok')
+Alles in orde.
+
